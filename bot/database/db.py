@@ -17,7 +17,7 @@ class Database():
             )
             '''
             await db.execute(sql)
-            await db.commit(    )
+            await db.commit()
 
     async def get_user_mode(self, user_id: int) -> str:
         async with aiosqlite.connect(self.db_path) as db:
