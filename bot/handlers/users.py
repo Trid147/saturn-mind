@@ -23,6 +23,10 @@ async def view_modes(message: Message) -> None:
     current_mode = await db.get_user_mode(message.from_user.id)
     await message.answer('Выбери режим:', reply_markup=create_buttons(current_mode))
 
+@router.message(Command('help'))
+async def view_help_message(message: Message) -> None:
+    await message.answer('Saturn Mind - это Telegram бот предназначенный для чёткого решения учебных заданий. Выбери режим и скинь фото/текст задания.')
+
 @router.callback_query(F.data.startswith('mode:'))
 async def change_mode(callback: CallbackQuery) -> None:
     if not callback.data: return
@@ -34,12 +38,10 @@ async def change_mode(callback: CallbackQuery) -> None:
     await db.set_user_mode(user_id, new_mode)
 
     if isinstance(callback.message, Message):
-        old_mode = await db.get_user_mode(user_id)
-        if new_mode == old_mode: return
         await callback.message.edit_reply_markup(reply_markup=create_buttons(new_mode))
     await callback.answer('Режим обновлён!')
 
-@router.message(F.text | F.photo)
+@router.message((F.text & ~F.text.startswith('/')) | F.photo)
 async def handle_task(message: Message, bot: Bot) -> None:
     if not message.from_user: return
 

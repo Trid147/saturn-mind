@@ -1,6 +1,8 @@
+#!/usr/bin/env python3
 import asyncio
 import logging
 from aiogram import Bot, Dispatcher
+from aiogram.types import BotCommand
 from bot.config import settings
 from bot.database.db import db
 from bot.handlers.users import router
@@ -15,11 +17,20 @@ async def main():
 
     bot = Bot(BOT_TOKEN)
 
+    print('Bot started...')
+
     dp = Dispatcher()
     dp.update.middleware(WhitelistMiddleware())
     dp.include_router(router)
 
     await bot.delete_webhook(drop_pending_updates=True)
+
+    await bot.set_my_commands([
+        BotCommand(command='start', description='Запустить бота'),
+        BotCommand(command='mode', description='Сменить режим ответа'),
+        BotCommand(command='help', description='Помощь по использованию')
+    ])
+
     await dp.start_polling(bot)
 
 if __name__ == '__main__':
