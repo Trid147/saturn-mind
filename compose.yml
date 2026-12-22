@@ -1,0 +1,9 @@
+services:
+  saturn-mind:
+    build: .
+    container_name: saturn-mind
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data:Z
