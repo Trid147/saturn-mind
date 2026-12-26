@@ -2,6 +2,8 @@
 import asyncio
 import logging
 from aiogram import Bot, Dispatcher
+from aiogram.client.session.aiohttp import AiohttpSession
+from aiogram.client.telegram import TelegramAPIServer
 from aiogram.types import BotCommand
 from bot.config import settings
 from bot.database.db import db
@@ -15,7 +17,12 @@ BOT_TOKEN = settings.BOT_TOKEN.get_secret_value()
 async def main():
     await db.init()
 
-    bot = Bot(BOT_TOKEN)
+    session = None
+    if settings.TELEGRAM_BASE_URL:
+        api = TelegramAPIServer.from_base(settings.TELEGRAM_BASE_URL)
+        session = AiohttpSession(api=api)
+
+    bot = Bot(BOT_TOKEN, session=session)
 
     print('Bot started...')
 

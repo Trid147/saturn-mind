@@ -6,7 +6,8 @@ class Settings(BaseSettings):
     GEMINI_API_KEYS: list[str]
     ALLOWED_USERS: list[int] = []
     GEMINI_BASE_URL: str | None = None
-    DEFAULT_MODEL: str = 'gemini-2.5-flash'
+    TELEGRAM_BASE_URL: str | None = None
+    DEFAULT_MODEL: str = 'gemini-3.5-flash'
 
     model_config = SettingsConfigDict(
         env_file='.env',
