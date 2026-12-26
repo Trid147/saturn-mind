@@ -37,56 +37,44 @@ DEFAULT_MODEL='gemini-3.5-flash'
 
 ```javascript
 export default {
-  async fetch(request, env) {
-    if (request.method === 'OPTIONS') {
-      return new Response(null, { status: 204 });
-    }
+    async fetch(request, env) {
+        if (request.method === 'OPTIONS') {
+            return new Response(null, { status: 204 });
+        }
 
-    // security from strangers
-    if (env.PROXY_SECRET) {
-      const secret = request.headers.get('X-Proxy-Secret');
-      if (secret !== env.PROXY_SECRET) {
-        return new Response('Forbidden', { status: 403 });
-      }
-    }
+        // secret header check
+        if (env.PROXY_SECRET) {
+            const secret = request.headers.get('X-Proxy-Secret');
+            if (secret !== env.PROXY_SECRET) {
+                return new Response('Forbidden', { status: 403 });
+            }
+        }
 
-    const url = new URL(request.url);
-    let targetHost = '';
+        const url = new URL(request.url);
+        url.hostname = 'generativelanguage.googleapis.com';
 
-    // routing for telegram + gemini
-    if (url.pathname.startsWith('/bot') || url.pathname.startsWith('/file/bot')) {
-      targetHost = 'api.telegram.org';
-    } else if (url.pathname.startsWith('/gemini/')) {
-      targetHost = 'https://googleapis.com';
-      url.pathname = url.pathname.replace(/^\/gemini/, '');
-    } else {
-      return new Response('Not Found', { status: 404 });
-    }
+        // cloudflare headers and secret clearing 
+        const headers = new Headers(request.headers);
+        headers.set('Host', 'generativelanguage.googleapis.com');
+        headers.delete('X-Proxy-Secret');
+        headers.delete('x-forwarded-for');
+        headers.delete('x-real-ip');
 
-    url.hostname = targetHost;
+        for (const key of [...headers.keys()]) {
+            if (key.toLowerCase().startsWith('cf-')) {
+                headers.delete(key);
+            }
+        }
 
-    // clearing cloudflare headers before sending
-    const headers = new Headers(request.headers);
-    headers.set('Host', targetHost);
-    headers.delete('X-Proxy-Secret');
-    headers.delete('x-forwarded-for');
-    headers.delete('x-real-ip');
+        const newRequest = new Request(url.toString(), {
+            method: request.method,
+            headers,
+            body: request.method === 'GET' || request.method === 'HEAD' ? null : request.body,
+            redirect: 'follow',
+        });
 
-    for (const key of [...headers.keys()]) {
-      if (key.toLowerCase().startsWith('cf-')) {
-        headers.delete(key);
-      }
-    }
-
-    const newRequest = new Request(url.toString(), {
-      method: request.method,
-      headers,
-      body: request.method === 'GET' || request.method === 'HEAD' ? null : request.body,
-      redirect: 'follow',
-    });
-
-    return fetch(newRequest);
-  },
+        return fetch(newRequest);
+    },
 };
 ```
 </details>
