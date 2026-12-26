@@ -2,9 +2,11 @@
 import asyncio
 import logging
 from aiogram import Bot, Dispatcher
+from aiogram.client.default import DefaultBotProperties
 from aiogram.client.session.aiohttp import AiohttpSession
 from aiogram.client.telegram import TelegramAPIServer
 from aiogram.types import BotCommand
+from aiogram.enums import ParseMode
 from bot.config import settings
 from bot.database.db import db
 from bot.handlers.users import router
@@ -22,7 +24,7 @@ async def main():
         api = TelegramAPIServer.from_base(settings.TELEGRAM_BASE_URL)
         session = AiohttpSession(api=api)
 
-    bot = Bot(BOT_TOKEN, session=session)
+    bot = Bot(BOT_TOKEN, session=session, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
 
     print('Bot started...')
 

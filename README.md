@@ -28,7 +28,11 @@ Saturn Mind это Telegram бот, способный быстро и чётк�
 BOT_TOKEN=ВАШ_ТОКЕН_БОТА
 GEMINI_API_KEYS=["AQ.zaSyExampleKey1", "AQ.zaSyExampleKey2"]
 ALLOWED_USERS=[]
-DEFAULT_MODEL='gemini-3.5-flash'
+DEFAULT_MODEL=gemini-3.5-flash
+
+# optional: cloudflare proxy worker
+# TELEGRAM_BASE_URL={domain}
+# GEMINI_BASE_URL={domain}
 ```
 
 

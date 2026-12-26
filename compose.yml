@@ -3,6 +3,7 @@ services:
     image: ghcr.io/trid147/saturn-mind:latest
     container_name: saturn-mind
     restart: unless-stopped
+    network_mode: host
     env_file:
       - .env
     volumes:
